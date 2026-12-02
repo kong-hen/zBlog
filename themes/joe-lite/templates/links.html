@@ -1,0 +1,61 @@
+{{- define "head_extra" -}}
+<link rel="stylesheet" href="{{.ProseCSSURL}}">
+{{- end -}}
+
+{{- define "content" -}}
+{{- $sprite := .Base.Assets.SpriteSVG -}}
+
+{{- if .Base.Breadcrumbs}}
+<nav class="breadcrumb" aria-label="面包屑">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__icon" aria-hidden="true">{{icon $sprite "map-pin"}}</li>
+    {{- $last := add (len .Base.Breadcrumbs) -1}}
+    {{- range $i, $b := .Base.Breadcrumbs}}
+    <li class="breadcrumb__item">
+      {{- if or (eq $i $last) (not $b.URL)}}
+      <span aria-current="page">{{$b.Name}}</span>
+      {{- else}}
+      <a href="{{$b.URL}}">{{$b.Name}}</a>
+      {{- end}}
+    </li>
+    {{- end}}
+  </ol>
+</nav>
+{{- end}}
+
+<article class="surface-card post-detail">
+  <header>
+    <h1 class="post-title">{{.Data.Page.Title}}</h1>
+  </header>
+
+  {{- if .Data.Page.ContentHTML}}
+  <div class="prose">
+    {{safeHTML .Data.Page.ContentHTML}}
+  </div>
+  {{- end}}
+
+  {{- if .Data.Links}}
+  <div class="links-grid" aria-label="友情链接列表">
+    {{- range .Data.Links}}
+    {{- if isSafeHTTPURL .URL}}
+    <a class="link-card" href="{{.URL}}" target="_blank" rel="noopener noreferrer">
+      {{- if and .Avatar (isSafeMediaURL .Avatar)}}
+      <img class="link-card__avatar" src="{{.Avatar}}" alt="{{.Name}}" width="44" height="44" loading="lazy" decoding="async">
+      {{- else}}
+      <div class="link-card__fallback" aria-hidden="true">{{firstRune .Name}}</div>
+      {{- end}}
+      <div class="link-card__info">
+        <h2 class="link-card__name">{{.Name}}</h2>
+        {{- if .Description}}
+        <p class="link-card__desc">{{.Description}}</p>
+        {{- end}}
+      </div>
+    </a>
+    {{- end}}
+    {{- end}}
+  </div>
+  {{- else}}
+  <div class="empty-state">暂未收录友情链接。</div>
+  {{- end}}
+</article>
+{{- end -}}

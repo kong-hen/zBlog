@@ -1,0 +1,48 @@
+# 参考主题与临时调研目录（禁止纳入版本控制）
+temp/
+
+# 运行时数据目录与 SQLite 数据库文件
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# 环境变量与本地敏感配置
+.env
+.env.*
+*.env
+!.env.example
+secret.key
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+*.bak
+
+# 编译产物与测试覆盖率
+bin/
+dist/
+out/
+build/
+/zblog
+*.exe
+*.test
+*.out
+coverage.*
+
+# 临时文件与日志
+tmp/
+.tmp/
+*.log
+
+# 操作系统与编辑器杂项
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

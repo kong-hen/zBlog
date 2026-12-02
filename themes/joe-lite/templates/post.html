@@ -1,0 +1,227 @@
+{{- define "head_extra" -}}
+<link rel="stylesheet" href="{{.ProseCSSURL}}">
+<link rel="stylesheet" href="{{.OwoCSSURL}}">
+{{- end -}}
+
+{{- define "content" -}}
+{{- $p := .Data.Post -}}
+{{- $sprite := .Base.Assets.SpriteSVG -}}
+{{- $site := .Base.Site -}}
+
+{{- if .Base.Breadcrumbs}}
+<nav class="breadcrumb" aria-label="面包屑">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__icon" aria-hidden="true">{{icon $sprite "map-pin"}}</li>
+    {{- $last := add (len .Base.Breadcrumbs) -1}}
+    {{- range $i, $b := .Base.Breadcrumbs}}
+    <li class="breadcrumb__item">
+      {{- if or (eq $i $last) (not $b.URL)}}
+      <span aria-current="page">{{$b.Name}}</span>
+      {{- else}}
+      <a href="{{$b.URL}}">{{$b.Name}}</a>
+      {{- end}}
+    </li>
+    {{- end}}
+  </ol>
+</nav>
+{{- end}}
+
+<article class="surface-card post-detail" data-post-id="{{$p.ID}}"{{if .Base.DraftPreview}} data-draft-preview="1"{{end}}>
+  <header>
+    <h1 class="post-title">{{$p.Title}}</h1>
+    <div class="post-meta-bar">
+      <div class="post-meta-bar__author">
+        {{- if $site.AuthorAvatar}}
+        <img class="post-meta-bar__avatar" src="{{$site.AuthorAvatar}}" alt="{{$site.AuthorName}}" width="36" height="36" loading="eager" decoding="async">
+        {{- else}}
+        <span class="mini-avatar mini-avatar--fallback post-meta-bar__avatar-fb" aria-hidden="true">{{firstRune $site.AuthorName}}</span>
+        {{- end}}
+        <div>
+          <div class="post-meta-bar__author-name">{{$site.AuthorName}}</div>
+          <div class="post-meta-bar__sub">
+            {{- if $p.PublishedAt}}
+            <time datetime="{{formatRFC3339 $p.PublishedAt}}">{{formatDate $p.PublishedAt}} 发布</time>
+            {{- end}}
+            {{- if hasSubstantialUpdate $p.PublishedAt $p.ContentUpdatedAt}}
+            <time class="post-meta-bar__updated" datetime="{{formatRFC3339Val $p.ContentUpdatedAt}}">更新于 {{formatDateVal $p.ContentUpdatedAt}}</time>
+            {{- end}}
+            {{- if gt $p.WordCount 0}}
+            <span>{{$p.WordCount}} 字</span>
+            {{- end}}
+            {{- if gt $p.ReadingTime 0}}
+            <span>约 {{$p.ReadingTime}} 分钟</span>
+            {{- end}}
+          </div>
+        </div>
+      </div>
+      <div class="post-meta-bar__right">
+        <div class="post-meta-bar__pill">
+          <span class="meta-item" title="阅读量">
+            {{icon $sprite "eye"}}
+            <span data-post-stat="views">{{$p.Views}}</span>
+          </span>
+          <span class="meta-item" title="点赞数">
+            {{icon $sprite "heart"}}
+            <span data-post-stat="likes">{{$p.Likes}}</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    {{- if and (gt $site.OverdueDays 0) (not (isZeroTime $p.ContentUpdatedAt))}}
+    <div class="post-overdue" hidden role="note" data-updated-at="{{formatRFC3339Val $p.ContentUpdatedAt}}" data-threshold-days="{{$site.OverdueDays}}">
+      {{icon $sprite "alert-triangle"}}
+      <span>本文最后更新于 <strong data-overdue-days></strong> 天前，文中涉及的版本或信息可能已发生变动，请结合最新文档参考。</span>
+    </div>
+    {{- end}}
+  </header>
+
+  {{- if trimSpace $p.Summary}}
+  <aside class="post-tldr" aria-label="核心摘要">
+    <div class="post-tldr__head">
+      {{icon $sprite "file-text"}}
+      <span>核心摘要</span>
+    </div>
+    <p class="post-tldr__body">{{trimSpace $p.Summary}}</p>
+  </aside>
+  {{- end}}
+
+  <div class="prose">
+    {{safeHTML $p.ContentHTML}}
+  </div>
+
+  <div class="post-end" aria-hidden="true">THE END</div>
+
+  {{- if or $p.Category $p.Tags}}
+  <div class="post-card__tags">
+    {{- if $p.Category}}
+    {{- if $p.Category.Parent}}
+    <a class="pill {{pillClass (int64ToInt $p.Category.Parent.ID)}}" href="{{$p.Category.Parent.URLPath}}">{{icon $sprite "folder"}}<span>{{$p.Category.Parent.Name}}</span></a>
+    {{- end}}
+    <a class="pill {{pillClass (int64ToInt $p.Category.ID)}}" href="{{$p.Category.URLPath}}">{{icon $sprite "folder"}}<span>{{$p.Category.Name}}</span></a>
+    {{- end}}
+    {{- range $p.Tags}}
+    <a class="pill" href="{{.URLPath}}">{{icon $sprite "tag"}}<span>{{.Name}}</span></a>
+    {{- end}}
+  </div>
+  {{- end}}
+
+  <div class="post-actions">
+    {{- if not .Base.DraftPreview}}
+    <button type="button" class="action-btn" data-action="like" aria-pressed="false">
+      {{icon $sprite "heart"}}
+      <span data-like-label>点赞</span>
+      <span data-post-stat="likes">{{$p.Likes}}</span>
+    </button>
+    {{- end}}
+    <button type="button" class="action-btn" data-copy-url="{{.Base.Meta.Canonical}}">
+      {{icon $sprite "share-2"}}
+      <span data-copy-label>复制链接</span>
+    </button>
+  </div>
+
+  <div class="post-copyright">
+    <div class="post-copyright__row">
+      <span class="post-copyright__icon" aria-hidden="true">{{icon $sprite "user"}}</span>
+      <span class="post-copyright__label">本文作者：</span>
+      <span>{{$site.AuthorName}}</span>
+    </div>
+    {{- if .Base.Meta.Canonical}}
+    <div class="post-copyright__row">
+      <span class="post-copyright__icon" aria-hidden="true">{{icon $sprite "link-2"}}</span>
+      <span class="post-copyright__label">本文链接：</span>
+      <a href="{{.Base.Meta.Canonical}}">{{.Base.Meta.Canonical}}</a>
+    </div>
+    {{- end}}
+    <div class="post-copyright__row">
+      <span class="post-copyright__icon" aria-hidden="true">{{icon $sprite "info"}}</span>
+      <span class="post-copyright__label">版权声明：</span>
+      <span>本博客所有原创文章除特别声明外，均采用 CC BY-NC-SA 4.0 许可协议，转载请注明出处。</span>
+    </div>
+  </div>
+</article>
+
+{{- if or $site.AuthorBio $site.SiteSubtitle}}
+<div class="surface-card post-signature">
+  {{if $site.AuthorBio}}{{$site.AuthorBio}}{{else}}{{$site.SiteSubtitle}}{{end}}
+</div>
+{{- end}}
+
+{{- if or .Data.PrevPost .Data.NextPost}}
+<nav class="post-nav" aria-label="相邻文章">
+  {{- if .Data.PrevPost}}
+  <a class="surface-card post-nav__card" href="{{.Data.PrevPost.URLPath}}" rel="prev">
+    <span class="post-nav__label">{{icon $sprite "chevron-left"}}<span>上一篇</span></span>
+    <span class="post-nav__title">{{.Data.PrevPost.Title}}</span>
+  </a>
+  {{- else}}
+  <div></div>
+  {{- end}}
+  {{- if .Data.NextPost}}
+  <a class="surface-card post-nav__card post-nav__card--next" href="{{.Data.NextPost.URLPath}}" rel="next">
+    <span class="post-nav__label"><span>下一篇</span>{{icon $sprite "chevron-right"}}</span>
+    <span class="post-nav__title">{{.Data.NextPost.Title}}</span>
+  </a>
+  {{- end}}
+</nav>
+{{- end}}
+
+{{- if .Data.RelatedPosts}}
+<section class="related-wrap" aria-label="相关推荐">
+  <h2 class="section-heading">相关推荐</h2>
+  <div class="surface-card related-card-shell">
+    <div class="related-grid">
+      {{- range $ri, $rp := .Data.RelatedPosts}}
+      {{- if lt $ri 4}}
+      {{- $rc := primaryCover $rp}}
+      <a class="related-tile" href="{{$rp.URLPath}}" title="{{$rp.Title}}">
+        {{- if $rc}}
+        <img class="related-tile__img" src="{{$rc.URL}}" alt="{{if $rc.Alt}}{{$rc.Alt}}{{else}}{{$rp.Title}}{{end}}"{{if gt $rc.Width 0}} width="{{$rc.Width}}"{{end}}{{if gt $rc.Height 0}} height="{{$rc.Height}}"{{end}} loading="lazy" decoding="async">
+        {{- end}}
+        <div class="related-tile__overlay">
+          <h3 class="related-tile__title">{{$rp.Title}}</h3>
+        </div>
+      </a>
+      {{- end}}
+      {{- end}}
+    </div>
+  </div>
+</section>
+{{- end}}
+
+{{- if and (not .Base.DraftPreview) (hasComments $site)}}
+{{- if eq $site.CommentProvider "builtin"}}
+<section id="comments" class="comments-section surface-card" data-provider="builtin" data-target-type="post" data-target-id="{{$p.ID}}" data-comments-src="{{.CommentsJSURL}}" data-owo-js="{{.OwoJSURL}}" data-owo-json="{{.OwoJSONURL}}" aria-label="评论区">
+  <div class="comments-head">
+    <h2 class="comments-head__title">{{icon $sprite "message"}}<span>评论</span><span class="comments-head__count" data-comments-count></span></h2>
+  </div>
+  <div data-comments-mount>
+    <div class="comments-card__status">评论将在滚动至此区域时自动加载...</div>
+  </div>
+</section>
+{{- else}}
+<section id="comments" class="comments-wrap" data-provider="{{$site.CommentProvider}}" data-config="{{$site.CommentConfigJSON}}"{{if eq $site.CommentProvider "twikoo"}} data-sri="sha384-2/TAh70RaX8JpFlt9NtSVWnK5f86EMdON6ucP5R1dFhCWXaYvTLkB5yf9pp6S6+b"{{end}} aria-label="评论区">
+  <h2 class="section-heading">评论交流</h2>
+  <div class="surface-card comments-card">
+    <div data-comments-mount>
+      <div class="comments-card__status">评论组件将在滚动至此区域时自动加载...</div>
+    </div>
+  </div>
+</section>
+{{- end}}
+{{- end}}
+
+<dialog id="zblog-lightbox" class="lightbox" aria-label="图片预览">
+  <div class="lightbox__frame">
+    <button type="button" class="lightbox__close" aria-label="关闭预览">
+      {{icon $sprite "x"}}
+    </button>
+    <img class="lightbox__img" alt="">
+    <div class="lightbox__caption"></div>
+  </div>
+</dialog>
+{{- end -}}
+
+{{- define "page_scripts" -}}
+<script src="{{.Base.Assets.PostJS}}" defer></script>
+{{- end -}}

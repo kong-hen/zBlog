@@ -1,0 +1,35 @@
+{{- define "content" -}}
+{{- $sprite := .Base.Assets.SpriteSVG -}}
+
+{{- if .Base.Breadcrumbs}}
+<nav class="breadcrumb" aria-label="面包屑">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__icon" aria-hidden="true">{{icon $sprite "map-pin"}}</li>
+    {{- $last := add (len .Base.Breadcrumbs) -1}}
+    {{- range $i, $b := .Base.Breadcrumbs}}
+    <li class="breadcrumb__item">
+      {{- if or (eq $i $last) (not $b.URL)}}
+      <span aria-current="page">{{$b.Name}}</span>
+      {{- else}}
+      <a href="{{$b.URL}}">{{$b.Name}}</a>
+      {{- end}}
+    </li>
+    {{- end}}
+  </ol>
+</nav>
+{{- end}}
+
+<section class="surface-card search-page-card">
+  <h1 class="list-header__title">{{icon $sprite "search"}}<span>站内搜索</span></h1>
+  <form class="search-page-form" data-search-page-form action="/search/" method="get" role="search">
+    <input type="search" name="q" placeholder="输入文章标题、分类、标签或摘要关键词..." autocomplete="off" aria-label="搜索关键词">
+    <button type="submit">{{icon $sprite "search"}}<span>搜索</span></button>
+  </form>
+  <p class="list-header__desc" data-search-page-status aria-live="polite">输入关键词检索全站文章（支持标题、标签与摘要）。</p>
+  <div class="search-results-list" data-search-page-results style="margin-top:16px"></div>
+</section>
+{{- end -}}
+
+{{- define "page_scripts" -}}
+<script src="{{.SearchJSURL}}" defer></script>
+{{- end -}}

@@ -1,0 +1,69 @@
+{{- define "content" -}}
+{{- $sprite := .Base.Assets.SpriteSVG -}}
+{{- $site := .Base.Site -}}
+
+{{- if .Base.Breadcrumbs}}
+<nav class="breadcrumb" aria-label="面包屑">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__icon" aria-hidden="true">{{icon $sprite "map-pin"}}</li>
+    {{- $last := add (len .Base.Breadcrumbs) -1}}
+    {{- range $i, $b := .Base.Breadcrumbs}}
+    <li class="breadcrumb__item">
+      {{- if or (eq $i $last) (not $b.URL)}}
+      <span aria-current="page">{{$b.Name}}</span>
+      {{- else}}
+      <a href="{{$b.URL}}">{{$b.Name}}</a>
+      {{- end}}
+    </li>
+    {{- end}}
+  </ol>
+</nav>
+{{- end}}
+
+<section class="surface-card list-header">
+  <div class="list-header__top">
+    <h1 class="list-header__title">
+      {{- if eq .Data.Kind "tag"}}
+      {{icon $sprite "tag"}}<span>标签：{{.Data.Heading}}</span>
+      {{- else}}
+      {{icon $sprite "folder"}}<span>{{.Data.Heading}}</span>
+      {{- end}}
+    </h1>
+    <span class="list-header__count">共 {{.Data.Pagination.TotalItems}} 篇文章{{if gt .Data.Pagination.CurrentPage 1}} · 第 {{.Data.Pagination.CurrentPage}} 页{{end}}</span>
+  </div>
+  {{- if .Data.Description}}
+  <p class="list-header__desc">{{.Data.Description}}</p>
+  {{- end}}
+  {{- if and (eq .Data.Kind "category") (gt (len .Data.SubCategories) 0)}}
+  {{- $parent := .Data.Category -}}
+  {{- if .Data.ParentCategory}}{{- $parent = .Data.ParentCategory -}}{{- end}}
+  <nav class="list-subcats" aria-label="子分类筛选">
+    {{- if $parent}}
+    <a class="list-subcat{{if not $.Data.ParentCategory}} is-active{{end}}" href="{{$parent.URLPath}}"{{if not $.Data.ParentCategory}} aria-current="page"{{end}}>
+      <span>全部</span>
+      <span class="list-subcat__count">{{$parent.PostCount}}</span>
+    </a>
+    {{- end}}
+    {{- range .Data.SubCategories}}
+    <a class="list-subcat{{if eq .Slug $.Data.Slug}} is-active{{end}}" href="{{.URLPath}}"{{if eq .Slug $.Data.Slug}} aria-current="page"{{end}}>
+      <span>{{.Name}}</span>
+      <span class="list-subcat__count">{{.PostCount}}</span>
+    </a>
+    {{- end}}
+  </nav>
+  {{- end}}
+</section>
+
+<section aria-label="文章列表">
+  {{- if .Data.Posts}}
+  <div class="post-list">
+    {{- range .Data.Posts}}
+    {{template "partial_card" (dict "Post" . "Sprite" $sprite "Site" $site)}}
+    {{- end}}
+  </div>
+  {{- else}}
+  <div class="surface-card empty-state">该列表下暂时还没有已发布的文章。</div>
+  {{- end}}
+  {{template "partial_pagination" (dict "Pagination" .Data.Pagination "Sprite" $sprite)}}
+</section>
+{{- end -}}

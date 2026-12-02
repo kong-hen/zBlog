@@ -1,0 +1,153 @@
+{{- define "hero" -}}
+{{- if and (le .Data.Pagination.CurrentPage 1) .Base.Site.ShowHero}}
+<section class="site-hero" aria-label="站点横幅">
+  {{- if .Base.Site.HeroImage}}
+  <img class="site-hero__bg" src="{{.Base.Site.HeroImage}}" alt="{{.Base.Site.SiteTitle}}" width="1440" height="280" loading="eager" fetchpriority="high" decoding="async">
+  <div class="site-hero__scrim" aria-hidden="true"></div>
+  {{- end}}
+  <div class="site-hero__content">
+    <h1 class="site-hero__title">{{.Base.Site.SiteTitle}}</h1>
+    {{- if .Base.Site.SiteSubtitle}}
+    <p class="site-hero__subtitle">{{.Base.Site.SiteSubtitle}}</p>
+    {{- end}}
+  </div>
+  <svg class="site-hero__wave" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto" aria-hidden="true">
+    <defs>
+      <path id="hero-wave-path" d="M-160 44c30 0 58-18 88-18s58 18 88 18 58-18 88-18 58 18 88 18v44h-352z"/>
+    </defs>
+    <g class="site-hero__parallax">
+      <use href="#hero-wave-path" x="48" y="0"/>
+      <use href="#hero-wave-path" x="48" y="3"/>
+      <use href="#hero-wave-path" x="48" y="5"/>
+      <use href="#hero-wave-path" x="48" y="7"/>
+    </g>
+  </svg>
+</section>
+{{- end}}
+{{- end -}}
+
+{{- define "content" -}}
+{{- $isFirstPage := le .Data.Pagination.CurrentPage 1 -}}
+{{- $slides := carouselSlides .Data.CarouselPosts -}}
+{{- $sprite := .Base.Assets.SpriteSVG -}}
+{{- $site := .Base.Site -}}
+
+{{- if not (and $isFirstPage $site.ShowHero)}}
+<section class="surface-card home-hero" aria-label="站点简介">
+  <h1 class="home-hero__title">{{$site.SiteTitle}}</h1>
+  {{- if gt .Data.Pagination.CurrentPage 1}}
+  <span class="home-hero__page">第 {{.Data.Pagination.CurrentPage}} 页</span>
+  {{- end}}
+  {{- if $site.SiteSubtitle}}
+  <p class="home-hero__subtitle">{{$site.SiteSubtitle}}</p>
+  {{- end}}
+</section>
+{{- end}}
+
+{{- if and $isFirstPage (gt (len $slides) 0)}}
+<section class="carousel"{{if gt (len $slides) 1}} data-carousel{{end}} aria-label="精选轮播">
+  <div class="carousel-track">
+    {{- range $i, $p := $slides}}
+    {{- $c := primaryCover $p}}
+    <div class="carousel-slide">
+      <a class="carousel-slide__link" href="{{$p.URLPath}}">
+        <img class="carousel-slide__img" src="{{$c.URL}}" alt="{{if $c.Alt}}{{$c.Alt}}{{else}}{{$p.Title}}{{end}}"{{if gt $c.Width 0}} width="{{$c.Width}}"{{end}}{{if gt $c.Height 0}} height="{{$c.Height}}"{{end}}{{if eq $i 0}} loading="eager" fetchpriority="high"{{else}} loading="lazy"{{end}} decoding="async">
+        <div class="carousel-slide__caption">
+          <span class="carousel-title">{{$p.Title}}</span>
+        </div>
+      </a>
+    </div>
+    {{- end}}
+  </div>
+  {{- if gt (len $slides) 1}}
+  <button type="button" class="carousel-btn carousel-btn--prev" aria-label="上一张">
+    {{icon $sprite "chevron-left"}}
+  </button>
+  <button type="button" class="carousel-btn carousel-btn--next" aria-label="下一张">
+    {{icon $sprite "chevron-right"}}
+  </button>
+  <div class="carousel-dots" aria-label="轮播指示器">
+    {{- range $i, $_ := $slides}}
+    <button type="button" class="carousel-dot" aria-label="切换到第 {{add $i 1}} 张" aria-current="{{if eq $i 0}}true{{else}}false{{end}}"></button>
+    {{- end}}
+  </div>
+  {{- end}}
+</section>
+{{- end}}
+
+{{- if and $isFirstPage (gt (len .Data.FeaturedPosts) 0)}}
+{{- $eagerRec := and (not $site.HeroImage) (eq (len $slides) 0)}}
+<section class="recommend-section" aria-label="推荐文章">
+  <h2 class="section-heading">推荐文章</h2>
+  <div class="recommend-grid">
+    {{- range $i, $p := .Data.FeaturedPosts}}
+    {{- if lt $i 6}}
+    {{- $c := primaryCover $p}}
+    <article class="surface-card recommend-card" data-post-id="{{$p.ID}}">
+      {{- if $c}}
+      <a class="recommend-card__media" href="{{$p.URLPath}}" tabindex="-1" aria-hidden="true">
+        <span class="recommend-card__badge">推荐</span>
+        <img src="{{$c.URL}}" alt="{{if $c.Alt}}{{$c.Alt}}{{else}}{{$p.Title}}{{end}}"{{if gt $c.Width 0}} width="{{$c.Width}}"{{end}}{{if gt $c.Height 0}} height="{{$c.Height}}"{{end}}{{if and $eagerRec (lt $i 3)}} loading="eager" fetchpriority="high"{{else}} loading="lazy"{{end}} decoding="async">
+      </a>
+      {{- else}}
+      <a class="recommend-card__media recommend-card__media--text" href="{{$p.URLPath}}" tabindex="-1" aria-hidden="true">
+        <span class="recommend-card__badge">推荐</span>
+        <span>{{if $p.Category}}{{$p.Category.Name}}{{else}}{{firstRune $p.Title}}{{end}}</span>
+      </a>
+      {{- end}}
+      <div class="recommend-card__body">
+        <h3 class="recommend-card__title"><a href="{{$p.URLPath}}">{{$p.Title}}</a></h3>
+        {{- if or $p.Category $p.Tags}}
+        <div class="recommend-card__tags">
+          {{- if $p.Category}}
+          <a class="pill {{pillClass (int64ToInt $p.Category.ID)}}" href="{{$p.Category.URLPath}}">{{icon $sprite "folder"}}<span>{{$p.Category.Name}}</span></a>
+          {{- end}}
+          {{- range $p.Tags}}
+          <a class="pill" href="{{.URLPath}}"><span># {{.Name}}</span></a>
+          {{- end}}
+        </div>
+        {{- end}}
+        <div class="recommend-card__footer">
+          <div class="recommend-card__author">
+            {{- if $site.AuthorAvatar}}
+            <img class="mini-avatar" src="{{$site.AuthorAvatar}}" alt="{{$site.AuthorName}}" width="20" height="20" loading="lazy" decoding="async">
+            {{- else}}
+            <span class="mini-avatar mini-avatar--fallback" aria-hidden="true">{{firstRune $site.AuthorName}}</span>
+            {{- end}}
+            {{- if $p.PublishedAt}}
+            <time datetime="{{formatRFC3339 $p.PublishedAt}}">{{formatDate $p.PublishedAt}}</time>
+            {{- end}}
+          </div>
+          <div class="recommend-card__stats">
+            <span class="meta-item" title="阅读量">{{icon $sprite "eye"}}<span data-stat="views">{{$p.Views}}</span></span>
+            <span class="meta-item meta-item--likes" title="点赞数">{{icon $sprite "heart"}}<span data-stat="likes">{{$p.Likes}}</span></span>
+          </div>
+        </div>
+      </div>
+    </article>
+    {{- end}}
+    {{- end}}
+  </div>
+</section>
+{{- end}}
+
+<section aria-label="文章列表">
+  <h2 class="section-heading">最新发布</h2>
+  {{- if .Data.Posts}}
+  <div class="post-list">
+    {{- range .Data.Posts}}
+    {{template "partial_card" (dict "Post" . "Sprite" $sprite "Site" $site)}}
+    {{- end}}
+  </div>
+  {{- else}}
+  <div class="surface-card empty-state">暂无已发布文章，欢迎稍后再访。</div>
+  {{- end}}
+  {{template "partial_pagination" (dict "Pagination" .Data.Pagination "Sprite" $sprite)}}
+</section>
+{{- end -}}
+
+{{- define "page_scripts" -}}
+{{- if and (le .Data.Pagination.CurrentPage 1) (gt (len (carouselSlides .Data.CarouselPosts)) 1)}}
+<script src="{{.Base.Assets.HomeJS}}" defer></script>
+{{- end}}
+{{- end -}}

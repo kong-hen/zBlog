@@ -1,0 +1,54 @@
+services:
+  zblog:
+    build:
+      context: .
+      args:
+        GO_IMAGE: ${ZBLOG_GO_IMAGE:-golang:1.25-alpine}
+        GOPROXY: ${ZBLOG_GOPROXY:-https://proxy.golang.org,direct}
+        VERSION: ${ZBLOG_VERSION:-0.0.1}
+    image: zblog:latest
+    container_name: zblog
+    restart: unless-stopped
+    stop_grace_period: 30s
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+    ports:
+      - "${ZBLOG_BIND_HOST:-127.0.0.1}:${ZBLOG_HOST_PORT:-8080}:8080"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      ZBLOG_SITE_URL: ${ZBLOG_SITE_URL:-http://localhost:8080}
+      ZBLOG_BIND_HOST: ${ZBLOG_BIND_HOST:-127.0.0.1}
+      ZBLOG_HOST_PORT: ${ZBLOG_HOST_PORT:-8080}
+      ZBLOG_REAL_IP_HEADER: ${ZBLOG_REAL_IP_HEADER:-}
+      ZBLOG_ADMIN_PATH: ${ZBLOG_ADMIN_PATH:-/admin}
+      ZBLOG_ADMIN_USER: ${ZBLOG_ADMIN_USER:-}
+      ZBLOG_ADMIN_PASSWORD: ${ZBLOG_ADMIN_PASSWORD:-}
+      ZBLOG_TRUSTED_PROXIES: ${ZBLOG_TRUSTED_PROXIES:-}
+      ZBLOG_INDEXNOW_KEY: ${ZBLOG_INDEXNOW_KEY:-}
+      ZBLOG_AI_BASE_URL: ${ZBLOG_AI_BASE_URL:-}
+      ZBLOG_AI_API_KEY: ${ZBLOG_AI_API_KEY:-}
+      ZBLOG_AI_MODEL: ${ZBLOG_AI_MODEL:-}
+      ZBLOG_ALLOW_PRIVATE_OUTBOUND: ${ZBLOG_ALLOW_PRIVATE_OUTBOUND:-false}
+      ZBLOG_HSTS: ${ZBLOG_HSTS:-false}
+      ZBLOG_MAX_UPLOAD_MB: ${ZBLOG_MAX_UPLOAD_MB:-500}
+      ZBLOG_WEBP_QUALITY: ${ZBLOG_WEBP_QUALITY:-82}
+      ZBLOG_LOG_LEVEL: ${ZBLOG_LOG_LEVEL:-info}
+      GOMEMLIMIT: ${GOMEMLIMIT:-96MiB}
+      GOGC: ${GOGC:-50}
+    volumes:
+      - zblog_data:/data
+      # 若需改用宿主机目录挂载，替换为 ./data:/data 并提前执行：
+      # mkdir -p ./data && chown -R 10001:10001 ./data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  zblog_data:

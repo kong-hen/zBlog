@@ -1,0 +1,224 @@
+{{- define "partial_header" -}}
+{{- $sprite := .Base.Assets.SpriteSVG -}}
+{{- $colorSprite := .Base.Assets.ColorIconsSVG -}}
+<header class="site-header{{if .Base.IsPostPage}} is-post{{end}}">
+  <div class="header-container header-inner">
+    <button type="button" class="header-mobile-btn" data-action="menu" aria-label="打开导航菜单" aria-expanded="false">
+      {{icon $sprite "menu"}}
+    </button>
+
+    <a class="header-brand" href="/" title="{{.Base.Site.SiteTitle}}">
+      {{- if .Base.Site.SiteLogo}}
+      <img class="header-brand__logo" src="{{.Base.Site.SiteLogo}}" alt="{{.Base.Site.SiteTitle}}" width="120" height="34">
+      {{- else}}
+      <span class="header-brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14L5 17h14"/></svg>
+      </span>
+      <span>{{.Base.Site.SiteTitle}}</span>
+      {{- end}}
+    </a>
+
+    <nav class="header-nav" aria-label="主导航" data-nav-max="{{.NavMaxVisible}}">
+      {{- range .NavPrimaryItems}}
+      {{- if .Children}}
+      <div class="header-dropdown header-nav__item" data-nav-item>
+        {{- if eq .URL "#"}}
+        <button type="button" class="header-dropdown__trigger{{if .Active}} is-active{{end}}" aria-haspopup="true">
+          {{navIcon $sprite $colorSprite .Icon}}<span>{{.Label}}</span>{{icon $sprite "chevron-down"}}
+        </button>
+        {{- else}}
+        <a class="header-dropdown__trigger{{if .Active}} is-active{{end}}" href="{{.URL}}"{{if .OpenNew}} target="_blank" rel="noopener noreferrer"{{end}} aria-haspopup="true">
+          {{navIcon $sprite $colorSprite .Icon}}<span>{{.Label}}</span>{{icon $sprite "chevron-down"}}
+        </a>
+        {{- end}}
+        <div class="header-dropdown__menu">
+          {{- range .Children}}
+          <a{{if or .Active .IsSub}} class="{{if .Active}}is-active{{end}}{{if and .Active .IsSub}} {{end}}{{if .IsSub}}is-sub{{end}}"{{end}} href="{{.URL}}"{{if .OpenNew}} target="_blank" rel="noopener noreferrer"{{end}}>
+            <span class="header-dropdown__label">{{navIcon $sprite $colorSprite .Icon}}<span>{{.Label}}</span></span>
+            {{- if gt .Count 0}}<span class="header-dropdown__count">{{.Count}}</span>{{- end}}
+          </a>
+          {{- end}}
+        </div>
+      </div>
+      {{- else}}
+      <a class="header-nav__link header-nav__item{{if .Active}} is-active{{end}}" data-nav-item href="{{.URL}}"{{if .OpenNew}} target="_blank" rel="noopener noreferrer"{{end}}>
+        {{navIcon $sprite $colorSprite .Icon}}<span>{{.Label}}</span>
+      </a>
+      {{- end}}
+      {{- end}}
+
+      <div class="header-dropdown header-nav__more" id="nav-overflow-more"{{if not .NavOverflowItems}} hidden{{end}}>
+        <button type="button" class="header-dropdown__trigger{{if .NavOverflowActive}} is-active{{end}}" aria-haspopup="true" aria-expanded="false">
+          <span>更多</span>{{icon $sprite "chevron-down"}}
+        </button>
+        <div class="header-dropdown__menu header-dropdown__menu--more" id="nav-overflow-menu">
+          {{- range .NavOverflowItems}}
+          {{- if .Children}}
+          <div class="header-dropdown__grp" data-nav-static>
+            {{- if eq .URL "#"}}
+            <div class="header-dropdown__hd{{if .Active}} is-active{{end}}">{{navIcon $sprite $colorSprite .Icon}}<span>{{.Label}}</span></div>
+            {{- else}}
+            <a class="header-dropdown__hd{{if .Active}} is-active{{end}}" href="{{.URL}}"{{if .OpenNew}} target="_blank" rel="noopener noreferrer"{{end}}>{{navIcon $sprite $colorSprite .Icon}}<span>{{.Label}}</span></a>
+            {{- end}}
+            <div class="header-dropdown__sub">
+              {{- range .Children}}
+              <a{{if or .Active .IsSub}} class="{{if .Active}}is-active{{end}}{{if and .Active .IsSub}} {{end}}{{if .IsSub}}is-sub{{end}}"{{end}} href="{{.URL}}"{{if .OpenNew}} target="_blank" rel="noopener noreferrer"{{end}}>
+                <span class="header-dropdown__label">{{navIcon $sprite $colorSprite .Icon}}<span>{{.Label}}</span></span>
+                {{- if gt .Count 0}}<span class="header-dropdown__count">{{.Count}}</span>{{- end}}
+              </a>
+              {{- end}}
+            </div>
+          </div>
+          {{- else}}
+          <a class="header-dropdown__ov{{if .Active}} is-active{{end}}" data-nav-static href="{{.URL}}"{{if .OpenNew}} target="_blank" rel="noopener noreferrer"{{end}}>
+            {{navIcon $sprite $colorSprite .Icon}}<span>{{.Label}}</span>
+          </a>
+          {{- end}}
+          {{- end}}
+        </div>
+      </div>
+    </nav>
+
+    <div class="header-search">
+      <form class="header-search__form" action="/search/" method="get" role="search">
+        <input class="header-search__input" type="search" name="q" placeholder="搜索内容" autocomplete="off" aria-label="站内搜索">
+        <button class="header-search__btn" type="submit" aria-label="提交搜索">
+          {{icon $sprite "search"}}
+        </button>
+      </form>
+      <div class="search-popover" hidden role="region" aria-label="即时搜索结果"></div>
+    </div>
+
+    {{- if .Base.IsPostPage}}
+    <span class="header-post-title" aria-hidden="true">
+      {{navIcon $sprite $colorSprite "color-book"}}
+      <span>{{.Base.HeaderPostTitle}}</span>
+    </span>
+    {{- end}}
+
+    <div class="header-actions">
+      <div class="header-auth" data-auth-slot>
+        <button type="button" class="header-auth__btn" data-auth-trigger="login" aria-label="登录或注册">
+          {{icon $sprite "user"}}<span>登录</span>
+        </button>
+      </div>
+      <button type="button" class="header-theme-btn" data-action="theme" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg class="icon icon-sun" aria-hidden="true"><use href="{{$sprite}}#icon-sun"></use></svg>
+        <svg class="icon icon-moon" aria-hidden="true"><use href="{{$sprite}}#icon-moon"></use></svg>
+      </button>
+    </div>
+
+    <button type="button" class="header-mobile-btn" data-action="mobile-search" aria-label="打开站内搜索">
+      {{icon $sprite "search"}}
+    </button>
+  </div>
+  <div class="header-progress" aria-hidden="true"></div>
+</header>
+
+<div class="mobile-mask" hidden></div>
+
+<nav class="mobile-drawer" aria-label="移动端导航">
+  <div class="mobile-drawer__cover">
+    {{- if .Base.Site.AuthorCover}}
+    <img src="{{.Base.Site.AuthorCover}}" alt="" width="300" height="168" loading="lazy" decoding="async">
+    {{- end}}
+  </div>
+  <button type="button" class="z-auth-close mobile-drawer__close" data-action="close-overlay" aria-label="关闭导航菜单">
+    {{icon $sprite "x"}}
+  </button>
+  <div class="mobile-drawer__body">
+    <div class="surface-card mobile-drawer__card mobile-drawer__profile" data-drawer-profile>
+      {{- if .Base.Site.AuthorAvatar}}
+      <img class="mobile-drawer__avatar" src="{{.Base.Site.AuthorAvatar}}" alt="{{.Base.Site.AuthorName}}" width="48" height="48" loading="lazy" decoding="async">
+      {{- else}}
+      <div class="mobile-drawer__avatar author-card__avatar-fallback" aria-hidden="true">{{firstRune .Base.Site.AuthorName}}</div>
+      {{- end}}
+      <div class="mobile-drawer__pmeta">
+        <div class="mobile-drawer__name">{{.Base.Site.AuthorName}}</div>
+        {{- if .Base.Site.AuthorBio}}
+        <div class="mobile-drawer__bio">{{.Base.Site.AuthorBio}}</div>
+        {{- end}}
+      </div>
+    </div>
+
+    <div class="surface-card mobile-drawer__card mobile-drawer__stats">
+      <a class="mobile-drawer__stat" href="/archives/">
+        {{icon $sprite "file-text"}}
+        <span>累计撰写 <strong>{{.Base.Sidebar.TotalPosts}}</strong> 篇文章</span>
+      </a>
+      <div class="mobile-drawer__stat">
+        {{icon $sprite "folder"}}
+        <span>共计划分 <strong>{{.Base.Sidebar.TotalCategories}}</strong> 个分类</span>
+      </div>
+    </div>
+
+    <div class="surface-card mobile-drawer__card mobile-drawer__nav">
+      <div class="mobile-drawer__list">
+        {{- range .NavItems}}
+        {{- if .Children}}
+        {{- if eq .URL "#"}}
+        <details class="mobile-drawer__acc"{{if .Active}} open{{end}}>
+          <summary class="mobile-drawer__link mobile-drawer__summary">
+            <span class="mobile-drawer__label">{{navIcon $sprite $colorSprite .Icon}}<span>{{.Label}}</span></span>
+            {{icon $sprite "chevron-down"}}
+          </summary>
+          <div class="mobile-drawer__sub">
+            {{- range .Children}}
+            <a class="mobile-drawer__link{{if .Active}} is-active{{end}}{{if .IsSub}} is-sub{{end}}" href="{{.URL}}"{{if .OpenNew}} target="_blank" rel="noopener noreferrer"{{end}}>
+              <span class="mobile-drawer__label">{{navIcon $sprite $colorSprite .Icon}}<span>{{.Label}}</span></span>
+              {{- if gt .Count 0}}<span class="mobile-drawer__count">{{.Count}}</span>{{- end}}
+            </a>
+            {{- end}}
+          </div>
+        </details>
+        {{- else}}
+        <div class="mobile-drawer__group">
+          <a class="mobile-drawer__link mobile-drawer__root{{if .SelfActive}} is-active{{end}}" href="{{.URL}}"{{if .OpenNew}} target="_blank" rel="noopener noreferrer"{{end}}>
+            <span class="mobile-drawer__label">{{navIcon $sprite $colorSprite .Icon}}<span>{{.Label}}</span></span>
+          </a>
+          <details class="mobile-drawer__acc"{{if .Active}} open{{end}}>
+            <summary class="mobile-drawer__toggle" aria-label="展开或收起{{.Label}}">
+              {{icon $sprite "chevron-down"}}
+            </summary>
+            <div class="mobile-drawer__sub">
+              {{- range .Children}}
+              <a class="mobile-drawer__link{{if .Active}} is-active{{end}}{{if .IsSub}} is-sub{{end}}" href="{{.URL}}"{{if .OpenNew}} target="_blank" rel="noopener noreferrer"{{end}}>
+                <span class="mobile-drawer__label">{{navIcon $sprite $colorSprite .Icon}}<span>{{.Label}}</span></span>
+                {{- if gt .Count 0}}<span class="mobile-drawer__count">{{.Count}}</span>{{- end}}
+              </a>
+              {{- end}}
+            </div>
+          </details>
+        </div>
+        {{- end}}
+        {{- else}}
+        <a class="mobile-drawer__link{{if .Active}} is-active{{end}}" href="{{.URL}}"{{if .OpenNew}} target="_blank" rel="noopener noreferrer"{{end}}>
+          <span class="mobile-drawer__label">{{navIcon $sprite $colorSprite .Icon}}<span>{{.Label}}</span></span>
+        </a>
+        {{- end}}
+        {{- end}}
+      </div>
+    </div>
+
+    <div class="surface-card mobile-drawer__card mobile-drawer__auth" data-auth-mobile-slot>
+      <button type="button" class="mobile-drawer__link" data-auth-trigger="login">
+        <span class="mobile-drawer__label">{{icon $sprite "user"}}<span>登录 / 注册</span></span>
+        {{icon $sprite "chevron-right"}}
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-search" hidden role="dialog" aria-label="站内搜索">
+  <div class="mobile-search__bar">
+    <form class="mobile-search__form" action="/search/" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索内容" autocomplete="off" aria-label="站内搜索">
+      <button type="submit" aria-label="搜索">{{icon $sprite "search"}}</button>
+    </form>
+    <button type="button" class="header-mobile-btn" style="display:inline-flex" data-action="close-overlay" aria-label="关闭搜索">
+      {{icon $sprite "x"}}
+    </button>
+  </div>
+  <div class="mobile-search__results" hidden></div>
+</div>
+{{- end -}}

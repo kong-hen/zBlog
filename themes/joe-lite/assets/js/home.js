@@ -1,0 +1,25 @@
+(() => {
+  'use strict';
+  const z = window.__z;
+  if (!z) return;
+  const { D, $, $$, on, at, io, rm } = z, r = $('[data-carousel]');
+  if (!r) return;
+  const tr = $('.carousel-track', r), sl = $$('.carousel-slide', r);
+  if (!tr || sl.length < 2) return;
+  const dt = $$('.carousel-dot', r);
+  let i = 0, tm = 0;
+  const set = (k) => { i = (k + sl.length) % sl.length; dt.forEach((d, n) => at(d, 'aria-current', n === i ? 'true' : 'false')); };
+  const go = (k) => { set(k); tr.scrollTo({ left: sl[i].offsetLeft, behavior: rm.matches ? 'auto' : 'smooth' }); };
+  const stop = () => { clearInterval(tm); tm = 0; };
+  const play = () => { stop(); if (!rm.matches && !D.hidden) tm = setInterval(() => go(i + 1), 5000); };
+  on($('.carousel-btn--prev', r), 'click', () => { go(i - 1); play(); });
+  on($('.carousel-btn--next', r), 'click', () => { go(i + 1); play(); });
+  dt.forEach((d, k) => on(d, 'click', () => { go(k); play(); }));
+  io(sl, (es) => es.forEach((e) => { if (e.isIntersecting) { const k = sl.indexOf(e.target); if (k >= 0) set(k); } }), { root: tr, threshold: 0.6 });
+  on(r, 'mouseenter', stop); on(r, 'focusin', stop);
+  on(r, 'mouseleave', play); on(r, 'focusout', play);
+  on(tr, 'pointerdown', stop, { passive: true });
+  on(D, 'visibilitychange', () => (D.hidden ? stop() : play()));
+  on(rm, 'change', () => (rm.matches ? stop() : play()));
+  play();
+})();

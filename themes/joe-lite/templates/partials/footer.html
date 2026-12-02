@@ -1,0 +1,107 @@
+{{- define "partial_footer" -}}
+{{- $sprite := .Base.Assets.SpriteSVG -}}
+
+<footer class="site-footer">
+  <div class="footer-container site-footer__inner">
+    <div class="site-footer__brand">
+      <a class="site-footer__logo-link" href="/">
+        {{- if .Base.Site.SiteLogo}}
+        <img class="header-brand__logo" src="{{.Base.Site.SiteLogo}}" alt="{{.Base.Site.SiteTitle}}" width="120" height="34" loading="lazy">
+        {{- else}}
+        <span class="header-brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14L5 17h14"/></svg>
+        </span>
+        <span>{{.Base.Site.SiteTitle}}</span>
+        {{- end}}
+      </a>
+      <p class="site-footer__desc">{{if .Base.Site.SiteDescription}}{{.Base.Site.SiteDescription}}{{else}}{{.Base.Site.SiteSubtitle}}{{end}}</p>
+    </div>
+
+    <div class="site-footer__right">
+      <nav class="site-footer__nav" aria-label="页脚快捷导航">
+        <a href="/archives/">归档</a>
+        {{- range .Base.Nav.Pages}}
+        <a href="{{.URLPath}}">{{.Title}}</a>
+        {{- end}}
+        <a href="/rss.xml">RSS</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </nav>
+
+      <div class="site-footer__meta">
+        <div>
+          {{- if .Base.Site.FooterCopyright}}
+          <span>{{.Base.Site.FooterCopyright}}</span>
+          {{- else}}
+          <span>&copy; {{.Base.NowYear}} {{.Base.Site.SiteTitle}}</span>
+          {{- end}}
+          {{- if .Base.Site.ICPNumber}}
+          <span> · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{{.Base.Site.ICPNumber}}</a></span>
+          {{- end}}
+        </div>
+        {{- if .Base.Site.SiteFoundedAt}}
+        <div class="footer-uptime" data-founded-at="{{.Base.Site.SiteFoundedAt}}">
+          本站已稳定运行 <strong data-uptime-days>0</strong> 天
+        </div>
+        {{- end}}
+      </div>
+
+      <div class="site-footer__socials" aria-label="社交与订阅">
+        {{- range authorSocialLinks .Base.Site}}
+        <a class="footer-social-btn" href="{{.}}" target="_blank" rel="noopener noreferrer" aria-label="{{hostLabel .}}" title="{{hostLabel .}}">
+          {{icon $sprite (socialIcon .)}}
+        </a>
+        {{- end}}
+        {{- if .Base.Site.AuthorQQ}}
+        <button type="button" class="footer-social-btn" data-copy-value="{{.Base.Site.AuthorQQ}}" data-copy-label="QQ" aria-label="复制 QQ" title="点击复制 QQ：{{.Base.Site.AuthorQQ}}">
+          {{icon $sprite "qq"}}
+        </button>
+        {{- end}}
+        {{- if .Base.Site.AuthorWechat}}
+        <button type="button" class="footer-social-btn" data-copy-value="{{.Base.Site.AuthorWechat}}" data-copy-label="微信" aria-label="复制微信" title="点击复制微信：{{.Base.Site.AuthorWechat}}">
+          {{icon $sprite "wechat"}}
+        </button>
+        {{- end}}
+        <a class="footer-social-btn" href="/rss.xml" aria-label="RSS 订阅" title="RSS 订阅">
+          {{icon $sprite "rss"}}
+        </a>
+        <a class="footer-social-btn" href="/sitemap.xml" aria-label="站点地图" title="站点地图">
+          {{icon $sprite "globe"}}
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="float-actions" aria-label="快捷工具">
+  <button type="button" class="float-btn float-btn--top" data-action="top" aria-label="返回顶部" title="返回顶部">
+    {{icon $sprite "arrow-up"}}
+  </button>
+  <button type="button" class="float-btn float-btn--theme" data-action="theme" aria-label="切换明暗主题" title="切换明暗主题">
+    <svg class="icon icon-sun" aria-hidden="true"><use href="{{$sprite}}#icon-sun"></use></svg>
+    <svg class="icon icon-moon" aria-hidden="true"><use href="{{$sprite}}#icon-moon"></use></svg>
+  </button>
+  {{- if .Base.Sidebar.TOC}}
+  <button type="button" class="float-btn float-btn--toc" data-action="toc" aria-label="文章目录" aria-expanded="false" title="文章目录">
+    {{icon $sprite "list"}}
+  </button>
+  {{- end}}
+</div>
+
+{{- if .Base.Sidebar.TOC}}
+<div class="surface-card mobile-toc-panel" hidden role="dialog" aria-label="文章目录">
+  <div class="mobile-toc-panel__head">
+    <span>文章目录</span>
+    <button type="button" data-action="close-toc" aria-label="关闭目录">{{icon $sprite "x"}}</button>
+  </div>
+  <nav class="toc-tree" aria-label="移动端文章目录">
+    <ul class="toc-list">
+      {{- range .Base.Sidebar.TOC}}
+      <li class="toc-item toc-item--l{{.Level}}">
+        <a class="toc-link" href="#{{.ID}}">{{.Text}}</a>
+      </li>
+      {{- end}}
+    </ul>
+  </nav>
+</div>
+{{- end}}
+{{- end -}}

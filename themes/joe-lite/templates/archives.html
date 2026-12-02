@@ -1,0 +1,48 @@
+{{- define "content" -}}
+{{- $sprite := .Base.Assets.SpriteSVG -}}
+
+{{- if .Base.Breadcrumbs}}
+<nav class="breadcrumb" aria-label="面包屑">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__icon" aria-hidden="true">{{icon $sprite "map-pin"}}</li>
+    {{- $last := add (len .Base.Breadcrumbs) -1}}
+    {{- range $i, $b := .Base.Breadcrumbs}}
+    <li class="breadcrumb__item">
+      {{- if or (eq $i $last) (not $b.URL)}}
+      <span aria-current="page">{{$b.Name}}</span>
+      {{- else}}
+      <a href="{{$b.URL}}">{{$b.Name}}</a>
+      {{- end}}
+    </li>
+    {{- end}}
+  </ol>
+</nav>
+{{- end}}
+
+<section class="surface-card archive-card">
+  <div class="list-header__top">
+    <h1 class="list-header__title">{{icon $sprite "archive"}}<span>文章归档</span></h1>
+    <span class="list-header__count">累计 {{.Data.TotalPosts}} 篇文章</span>
+  </div>
+
+  {{- if .Data.Groups}}
+  {{- range .Data.Groups}}
+  <section class="archive-group">
+    <h2 class="archive-group__heading">{{.Year}} 年 {{printf "%02d" .Month}} 月 <span>{{len .Posts}} 篇</span></h2>
+    <ul class="archive-timeline">
+      {{- range .Posts}}
+      <li class="archive-item">
+        <a class="archive-item__link" href="{{.URLPath}}">{{.Title}}</a>
+        {{- if .PublishedAt}}
+        <time class="archive-item__date" datetime="{{formatRFC3339 .PublishedAt}}">{{formatMonthDay .PublishedAt}}</time>
+        {{- end}}
+      </li>
+      {{- end}}
+    </ul>
+  </section>
+  {{- end}}
+  {{- else}}
+  <div class="empty-state">暂无归档文章。</div>
+  {{- end}}
+</section>
+{{- end -}}

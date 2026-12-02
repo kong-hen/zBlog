@@ -1,0 +1,109 @@
+/* 文章正文与评论区泡泡/阿鲁表情及按需表情选择器样式 */
+.prose img.owo-emoji,
+.cmt-body img.owo-emoji {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  margin: 0 2px;
+  vertical-align: -0.32em;
+  border-radius: 0;
+  cursor: default;
+  max-width: none;
+}
+.prose img.owo-emoji:hover { opacity: 1; }
+
+.cmt-form__foot .cmt-status { flex: 1; min-width: 120px; }
+.cmt-owo-wrap { position: relative; display: inline-flex; align-items: center; }
+.cmt-owo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 4px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-routine);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
+}
+.cmt-owo-btn .icon { width: 15px; height: 15px; }
+.cmt-owo-btn:hover,
+.cmt-owo-btn[aria-expanded="true"] {
+  border-color: var(--color-brand);
+  color: var(--color-brand-text);
+  background: var(--color-brand-soft);
+}
+
+.cmt-owo-panel {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 60;
+  width: min(360px, calc(100vw - 44px));
+  padding: 10px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-dropdown);
+}
+.cmt-owo-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border-light);
+}
+.cmt-owo-tab {
+  padding: 4px 11px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-routine);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.cmt-owo-tab:hover { background: var(--bg-subtle); }
+.cmt-owo-tab.is-active {
+  background: var(--color-brand-soft);
+  color: var(--color-brand-text);
+}
+.cmt-owo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  gap: 4px;
+  max-height: 210px;
+  overflow-y: auto;
+}
+.cmt-owo-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+.cmt-owo-item:hover {
+  background: var(--bg-subtle);
+  transform: scale(1.08);
+}
+.cmt-owo-item img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.cmt-owo-status {
+  padding: 20px 8px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}

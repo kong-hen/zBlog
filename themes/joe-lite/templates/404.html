@@ -1,0 +1,12 @@
+{{- define "content" -}}
+{{- $sprite := .Base.Assets.SpriteSVG -}}
+<section class="surface-card notfound-card">
+  <div class="notfound-code" aria-hidden="true">404</div>
+  <h1 class="notfound-title">页面未找到</h1>
+  <p class="notfound-desc">您访问的页面可能已被移除、重命名，或链接地址有误。</p>
+  <div class="notfound-actions">
+    <a class="btn-primary" href="/">{{icon $sprite "home"}}<span>返回首页</span></a>
+    <a class="btn-secondary" href="/search/">{{icon $sprite "search"}}<span>站内搜索</span></a>
+  </div>
+</section>
+{{- end -}}

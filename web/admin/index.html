@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-admin-base="__ADMIN_BASE_ATTR__">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="zblog-admin-base" content="__ADMIN_BASE_ATTR__">
+  <title>zBlog 管理后台</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23409eff'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='system-ui,sans-serif' font-size='18' font-weight='700' fill='%23fff'%3Ez%3C/text%3E%3C/svg%3E">
+  <script nonce="__CSP_NONCE__">
+    window.__ZBLOG_ADMIN_BASE__ = __ADMIN_BASE_JSON__;
+    (function () {
+      try {
+        var saved = localStorage.getItem('zblog-theme');
+        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="__ADMIN_BASE_ATTR__/assets/admin.css">
+  <link rel="stylesheet" href="__ADMIN_BASE_ATTR__/assets/editor.css">
+</head>
+<body>
+  <div id="app" class="app-root">
+    <div class="boot-loading" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>正在加载管理后台...</span>
+    </div>
+  </div>
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <div id="modal-root"></div>
+  <script src="__ADMIN_BASE_ATTR__/assets/icons.js" defer></script>
+  <script src="__ADMIN_BASE_ATTR__/assets/api.js" defer></script>
+  <script src="__ADMIN_BASE_ATTR__/assets/md-editor.js" defer></script>
+  <script src="__ADMIN_BASE_ATTR__/assets/editor.js" defer></script>
+  <script src="__ADMIN_BASE_ATTR__/assets/nav.js" defer></script>
+  <script src="__ADMIN_BASE_ATTR__/assets/comments.js" defer></script>
+  <script src="__ADMIN_BASE_ATTR__/assets/users.js" defer></script>
+  <script src="__ADMIN_BASE_ATTR__/assets/notifications.js" defer></script>
+  <script src="__ADMIN_BASE_ATTR__/assets/analytics.js" defer></script>
+  <script src="__ADMIN_BASE_ATTR__/assets/app.js" defer></script>
+</body>
+</html>

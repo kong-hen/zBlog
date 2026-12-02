@@ -1,0 +1,29 @@
+{{- define "partial_pagination" -}}
+{{- $pg := .Pagination -}}
+{{- $sprite := .Sprite -}}
+{{- if gt $pg.TotalPages 1}}
+<nav class="pagination" aria-label="分页导航">
+  {{- if $pg.PrevURL}}
+  <a class="pagination__link" href="{{$pg.PrevURL}}" rel="prev">
+    {{icon $sprite "chevron-left"}}
+    <span>上一页</span>
+  </a>
+  {{- end}}
+  {{- range pageNumbers $pg}}
+  {{- if eq . 0}}
+  <span class="pagination__ellipsis" aria-hidden="true">…</span>
+  {{- else if eq . $pg.CurrentPage}}
+  <span class="pagination__link is-active" aria-current="page">{{.}}</span>
+  {{- else}}
+  <a class="pagination__link" href="{{$pg.PageURL .}}">{{.}}</a>
+  {{- end}}
+  {{- end}}
+  {{- if $pg.NextURL}}
+  <a class="pagination__link" href="{{$pg.NextURL}}" rel="next">
+    <span>下一页</span>
+    {{icon $sprite "chevron-right"}}
+  </a>
+  {{- end}}
+</nav>
+{{- end}}
+{{- end -}}

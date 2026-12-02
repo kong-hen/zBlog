@@ -1,0 +1,123 @@
+{{- define "partial_sidebar" -}}
+<aside class="site-aside{{if .Base.Sidebar.TOC}} has-toc{{end}}" aria-label="侧边栏">
+  {{- /* 1. 博主资料卡（与 JSON-LD #author 同源，顶部 115px 封面 + 跨界头像 + 暖橙昵称） */ -}}
+  <div class="aside-block">
+    <section class="surface-card author-card">
+      <div class="author-card__cover">
+        {{- if .Base.Site.AuthorCover}}
+        <img src="{{.Base.Site.AuthorCover}}" alt="{{.Base.Site.AuthorName}}" width="311" height="115" loading="lazy" decoding="async">
+        {{- end}}
+      </div>
+      <div class="author-card__body">
+        <div class="author-card__avatar-wrap">
+          {{- if .Base.Site.AuthorAvatar}}
+          <img class="author-card__avatar" src="{{.Base.Site.AuthorAvatar}}" alt="{{.Base.Site.AuthorName}}" width="64" height="64" loading="lazy" decoding="async">
+          {{- else}}
+          <div class="author-card__avatar-fallback" aria-hidden="true">{{firstRune .Base.Site.AuthorName}}</div>
+          {{- end}}
+        </div>
+        <div class="author-card__name">{{.Base.Site.AuthorName}}</div>
+        {{- if .Base.Site.AuthorBio}}
+        <p class="author-card__bio">{{.Base.Site.AuthorBio}}</p>
+        {{- end}}
+        <div class="author-card__stats">
+          <a class="author-card__stat" href="/archives/">
+            <span class="author-card__num">{{.Base.Sidebar.TotalPosts}}</span>
+            <span class="author-card__label">文章数</span>
+          </a>
+          <div class="author-card__stat">
+            <span class="author-card__num">{{.Base.Sidebar.TotalCategories}}</span>
+            <span class="author-card__label">分类数</span>
+          </div>
+        </div>
+        {{- $authorLinks := authorSocialLinks .Base.Site -}}
+        {{- if or $authorLinks .Base.Site.AuthorQQ .Base.Site.AuthorWechat}}
+        <div class="author-card__links">
+          {{- range $authorLinks}}
+          <a class="author-card__social" href="{{.}}" target="_blank" rel="noopener noreferrer">
+            {{icon $.Base.Assets.SpriteSVG (socialIcon .)}}
+            <span>{{hostLabel .}}</span>
+          </a>
+          {{- end}}
+          {{- if .Base.Site.AuthorQQ}}
+          <button type="button" class="author-card__social" data-copy-value="{{.Base.Site.AuthorQQ}}" data-copy-label="QQ" aria-label="复制博主 QQ" title="点击复制 QQ：{{.Base.Site.AuthorQQ}}">
+            {{icon $.Base.Assets.SpriteSVG "qq"}}
+            <span>QQ</span>
+          </button>
+          {{- end}}
+          {{- if .Base.Site.AuthorWechat}}
+          <button type="button" class="author-card__social" data-copy-value="{{.Base.Site.AuthorWechat}}" data-copy-label="微信" aria-label="复制博主微信" title="点击复制微信：{{.Base.Site.AuthorWechat}}">
+            {{icon $.Base.Assets.SpriteSVG "wechat"}}
+            <span>微信</span>
+          </button>
+          {{- end}}
+        </div>
+        {{- end}}
+      </div>
+    </section>
+  </div>
+
+  {{- /* 2. 文章页目录 TOC 卡（紧跟博主卡正下方，首尾橙色空心圆环收口，滚过侧栏后自动吸顶） */ -}}
+  {{- if .Base.Sidebar.TOC}}
+  <div class="aside-block aside-toc-slot">
+    <div class="aside-toc-wrap">
+      <div class="section-heading">文章目录</div>
+      <section class="surface-card toc-card">
+        <nav class="toc-tree" aria-label="文章目录">
+          <ul class="toc-list">
+            {{- range .Base.Sidebar.TOC}}
+            <li class="toc-item toc-item--l{{.Level}}">
+              <a class="toc-link" href="#{{.ID}}" title="{{.Text}}">{{.Text}}</a>
+            </li>
+            {{- end}}
+          </ul>
+        </nav>
+      </section>
+    </div>
+  </div>
+  {{- end}}
+
+  {{- /* 3. 热门文章横幅大图卡（外置橙竖条 + 最多 5 篇 126px 封面卡 + 右上角斜切丝带排名角标） */ -}}
+  {{- if .Base.Sidebar.HotPosts}}
+  <div class="aside-block">
+    <div class="section-heading">热门文章</div>
+    <section class="surface-card aside-card">
+      <div class="hot-banners">
+        {{- range $i, $p := .Base.Sidebar.HotPosts}}
+        {{- if lt $i 5}}
+        {{- $c := primaryCover $p}}
+        <a class="hot-banner" href="{{$p.URLPath}}" title="{{$p.Title}}">
+          {{- if $c}}
+          <img class="hot-banner__img" src="{{$c.URL}}" alt="{{if $c.Alt}}{{$c.Alt}}{{else}}{{$p.Title}}{{end}}"{{if gt $c.Width 0}} width="{{$c.Width}}"{{end}}{{if gt $c.Height 0}} height="{{$c.Height}}"{{end}} loading="lazy" decoding="async">
+          {{- end}}
+          <span class="hot-banner__ribbon" aria-hidden="true">{{add $i 1}}</span>
+          <div class="hot-banner__overlay">
+            <div class="hot-banner__title">{{$p.Title}}</div>
+            <div class="hot-banner__meta">{{$p.Views}} 阅读{{if $p.PublishedAt}} - {{formatMonthDaySlash $p.PublishedAt}}{{end}}</div>
+          </div>
+        </a>
+        {{- end}}
+        {{- end}}
+      </div>
+    </section>
+  </div>
+  {{- end}}
+
+  {{- /* 4. 扁平标签云（外置橙竖条，零 3D 旋转球） */ -}}
+  {{- if .Base.Sidebar.Tags}}
+  <div class="aside-block">
+    <div class="section-heading">标签云</div>
+    <section class="surface-card aside-card">
+      <div class="tag-cloud">
+        {{- range .Base.Sidebar.Tags}}
+        <a class="tag-cloud__item" href="{{.URLPath}}">
+          <span># {{.Name}}</span>
+          {{- if gt .PostCount 0}}<span class="tag-cloud__count">{{.PostCount}}</span>{{- end}}
+        </a>
+        {{- end}}
+      </div>
+    </section>
+  </div>
+  {{- end}}
+</aside>
+{{- end -}}

@@ -1,0 +1,123 @@
+{{- /* 基础 HTML5 公共骨架（暖橙 Joe-New 风格、防闪白暗黑脚本、单 @graph JSON-LD、全宽 Hero 插槽与两栏布局） */ -}}
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme-default="{{.Base.Site.ThemeDefaultMode}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Base.Meta.Title}}</title>
+  {{- if .Base.Meta.Description}}
+  <meta name="description" content="{{.Base.Meta.Description}}">
+  {{- end}}
+  {{- if .Base.Meta.Robots}}
+  <meta name="robots" content="{{.Base.Meta.Robots}}">
+  {{- end}}
+  {{- if .Base.Meta.Canonical}}
+  <link rel="canonical" href="{{.Base.Meta.Canonical}}">
+  {{- end}}
+  {{- if .Base.Site.SiteFavicon}}
+  <link rel="icon" href="{{.Base.Site.SiteFavicon}}">
+  {{- else}}
+  {{.DefaultFaviconTag}}
+  {{- end}}
+  <link rel="alternate" type="application/rss+xml" title="{{.Base.Site.SiteTitle}} RSS" href="{{absURL .Base.Site.SiteURL "/rss.xml"}}">
+  <link rel="alternate" type="application/atom+xml" title="{{.Base.Site.SiteTitle}} Atom" href="{{absURL .Base.Site.SiteURL "/atom.xml"}}">
+  <link rel="alternate" type="text/markdown" title="{{.Base.Site.SiteTitle}} LLMs.txt" href="{{absURL .Base.Site.SiteURL "/llms.txt"}}">
+  {{- if .Base.Meta.MarkdownURL}}
+  <link rel="alternate" type="text/markdown" title="{{.Base.Meta.Title}} (Markdown)" href="{{.Base.Meta.MarkdownURL}}">
+  {{- end}}
+  {{- if .Base.Meta.IsHome}}
+  {{- if validToken .Base.Site.GoogleSiteVerification}}
+  <meta name="google-site-verification" content="{{.Base.Site.GoogleSiteVerification}}">
+  {{- end}}
+  {{- if validToken .Base.Site.BingSiteVerification}}
+  <meta name="msvalidate.01" content="{{.Base.Site.BingSiteVerification}}">
+  {{- end}}
+  {{- end}}
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="{{.Base.Site.SiteTitle}}">
+  <meta property="og:type" content="{{if .Base.Meta.OGType}}{{.Base.Meta.OGType}}{{else}}website{{end}}">
+  <meta property="og:title" content="{{.Base.Meta.Title}}">
+  {{- if .Base.Meta.Description}}
+  <meta property="og:description" content="{{.Base.Meta.Description}}">
+  {{- end}}
+  {{- if .Base.Meta.Canonical}}
+  <meta property="og:url" content="{{.Base.Meta.Canonical}}">
+  {{- end}}
+  {{- if .Base.Meta.OGImage}}
+  <meta property="og:image" content="{{absURL .Base.Site.SiteURL .Base.Meta.OGImage}}">
+  {{- if gt .Base.Meta.OGImageWidth 0}}
+  <meta property="og:image:width" content="{{.Base.Meta.OGImageWidth}}">
+  {{- end}}
+  {{- if gt .Base.Meta.OGImageHeight 0}}
+  <meta property="og:image:height" content="{{.Base.Meta.OGImageHeight}}">
+  {{- end}}
+  {{- if .Base.Meta.OGImageAlt}}
+  <meta property="og:image:alt" content="{{.Base.Meta.OGImageAlt}}">
+  {{- end}}
+  {{- end}}
+  {{- if eq .Base.Meta.OGType "article"}}
+  {{- if .Base.Meta.PublishedTime}}
+  <meta property="article:published_time" content="{{formatRFC3339 .Base.Meta.PublishedTime}}">
+  {{- end}}
+  {{- if .Base.Meta.ModifiedTime}}
+  <meta property="article:modified_time" content="{{formatRFC3339 .Base.Meta.ModifiedTime}}">
+  {{- end}}
+  {{- if .Base.Meta.ArticleSection}}
+  <meta property="article:section" content="{{.Base.Meta.ArticleSection}}">
+  {{- end}}
+  {{- range .Base.Meta.ArticleTags}}
+  <meta property="article:tag" content="{{.}}">
+  {{- end}}
+  {{- end}}
+  <meta name="twitter:card" content="{{if .Base.Meta.OGImage}}summary_large_image{{else}}summary{{end}}">
+  <meta name="twitter:title" content="{{.Base.Meta.Title}}">
+  {{- if .Base.Meta.Description}}
+  <meta name="twitter:description" content="{{.Base.Meta.Description}}">
+  {{- end}}
+  {{- if .Base.Meta.OGImage}}
+  <meta name="twitter:image" content="{{absURL .Base.Site.SiteURL .Base.Meta.OGImage}}">
+  {{- end}}
+  <script{{if .Base.CSPNonce}} nonce="{{.Base.CSPNonce}}"{{end}}>(function(){var r=document.documentElement,d=r.dataset.themeDefault||'auto',s='';try{s=localStorage.getItem('zblog-theme')||''}catch(e){}var m=s||(d==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):d);if(m==='dark')r.setAttribute('data-theme','dark');})();</script>
+  <link rel="stylesheet" href="{{.Base.Assets.StyleCSS}}">
+  <style id="zblog-theme-vars">{{.ThemeStyleCSS}}</style>
+  {{- if ne .LoadingAnimation "none"}}
+  <noscript><style>.page-loader{display:none}</style></noscript>
+  {{- end}}
+  {{- if .JSONLD}}
+  <script{{if .Base.CSPNonce}} nonce="{{.Base.CSPNonce}}"{{end}} type="application/ld+json">{{.JSONLD}}</script>
+  {{- end}}
+  {{- if and (not .Base.DraftPreview) .Base.Site.CustomHeadHTML}}
+  {{safeHTML .Base.Site.CustomHeadHTML}}
+  {{- end}}
+  {{block "head_extra" .}}{{end}}
+</head>
+<body data-sprite="{{.Base.Assets.SpriteSVG}}" data-auth-src="{{.AuthJSURL}}" data-fx-src="{{.FxJSURL}}"{{if or .Base.DraftPreview (eq .PageKind "404")}} data-nv="1"{{end}}>
+  {{- if ne .LoadingAnimation "none"}}
+  <div id="zblog-loader" class="page-loader page-loader--{{.LoadingAnimation}}" aria-hidden="true">
+    {{- if eq .LoadingAnimation "lollipop"}}<div class="loader-lolli"><span></span><span></span><span></span><span></span></div>
+    {{- else if eq .LoadingAnimation "taiji"}}<div class="loader-taiji"></div>
+    {{- else if eq .LoadingAnimation "device"}}<div class="loader-dev"><i class="dv-a"><i class="dv-a1"></i><i class="dv-a2"></i></i><i class="dv-b"></i><i class="dv-c"></i><i class="dv-d"></i><i class="dv-e"></i><i class="dv-f"></i><i class="dv-g"></i></div>
+    {{- else}}<div class="loader-ring"></div>{{- end}}
+  </div>
+  {{- end}}
+  {{- if .Base.DraftPreview}}
+  <div class="draft-banner" role="status">
+    {{icon .Base.Assets.SpriteSVG "alert-triangle"}}
+    <span>当前为草稿预览模式，内容不会生成静态页，也不会被搜索引擎收录。</span>
+  </div>
+  {{- end}}
+  {{template "partial_header" .}}
+  {{block "hero" .}}{{end}}
+  <div class="site-container{{if or (eq .PageKind "404") (eq .PageKind "account")}} site-container--single{{end}}">
+    <main class="site-main">
+      {{template "content" .}}
+    </main>
+    {{- if and (ne .PageKind "404") (ne .PageKind "account")}}
+    {{template "partial_sidebar" .}}
+    {{- end}}
+  </div>
+  {{template "partial_footer" .}}
+  <script src="{{.Base.Assets.AppJS}}" defer></script>
+  {{block "page_scripts" .}}{{end}}
+</body>
+</html>

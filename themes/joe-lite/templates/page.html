@@ -1,0 +1,83 @@
+{{- define "head_extra" -}}
+<link rel="stylesheet" href="{{.ProseCSSURL}}">
+<link rel="stylesheet" href="{{.OwoCSSURL}}">
+{{- end -}}
+
+{{- define "content" -}}
+{{- $sprite := .Base.Assets.SpriteSVG -}}
+{{- $site := .Base.Site -}}
+
+{{- if .Base.Breadcrumbs}}
+<nav class="breadcrumb" aria-label="面包屑">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__icon" aria-hidden="true">{{icon $sprite "map-pin"}}</li>
+    {{- $last := add (len .Base.Breadcrumbs) -1}}
+    {{- range $i, $b := .Base.Breadcrumbs}}
+    <li class="breadcrumb__item">
+      {{- if or (eq $i $last) (not $b.URL)}}
+      <span aria-current="page">{{$b.Name}}</span>
+      {{- else}}
+      <a href="{{$b.URL}}">{{$b.Name}}</a>
+      {{- end}}
+    </li>
+    {{- end}}
+  </ol>
+</nav>
+{{- end}}
+
+<article class="surface-card post-detail">
+  <header>
+    <h1 class="post-title">{{.Data.Page.Title}}</h1>
+    {{- if not (isZeroTime .Data.Page.ContentUpdatedAt)}}
+    <div class="post-meta-bar">
+      <div class="post-meta-bar__sub">
+        <span class="meta-item">
+          {{icon $sprite "calendar"}}
+          <span>更新于 <time datetime="{{formatRFC3339Val .Data.Page.ContentUpdatedAt}}">{{formatDateVal .Data.Page.ContentUpdatedAt}}</time></span>
+        </span>
+      </div>
+    </div>
+    {{- end}}
+  </header>
+
+  <div class="prose">
+    {{safeHTML .Data.Page.ContentHTML}}
+  </div>
+</article>
+
+{{- if and (not .Base.DraftPreview) (hasComments $site)}}
+{{- if eq $site.CommentProvider "builtin"}}
+<section id="comments" class="comments-section surface-card" data-provider="builtin" data-target-type="page" data-target-id="{{.Data.Page.ID}}" data-comments-src="{{.CommentsJSURL}}" data-owo-js="{{.OwoJSURL}}" data-owo-json="{{.OwoJSONURL}}" aria-label="评论区">
+  <div class="comments-head">
+    <h2 class="comments-head__title">{{icon $sprite "message"}}<span>评论</span><span class="comments-head__count" data-comments-count></span></h2>
+  </div>
+  <div data-comments-mount>
+    <div class="comments-card__status">评论将在滚动至此区域时自动加载...</div>
+  </div>
+</section>
+{{- else}}
+<section id="comments" class="comments-wrap" data-provider="{{$site.CommentProvider}}" data-config="{{$site.CommentConfigJSON}}"{{if eq $site.CommentProvider "twikoo"}} data-sri="sha384-2/TAh70RaX8JpFlt9NtSVWnK5f86EMdON6ucP5R1dFhCWXaYvTLkB5yf9pp6S6+b"{{end}} aria-label="评论区">
+  <h2 class="section-heading">评论交流</h2>
+  <div class="surface-card comments-card">
+    <div data-comments-mount>
+      <div class="comments-card__status">评论组件将在滚动至此区域时自动加载...</div>
+    </div>
+  </div>
+</section>
+{{- end}}
+{{- end}}
+
+<dialog id="zblog-lightbox" class="lightbox" aria-label="图片预览">
+  <div class="lightbox__frame">
+    <button type="button" class="lightbox__close" aria-label="关闭预览">
+      {{icon $sprite "x"}}
+    </button>
+    <img class="lightbox__img" alt="">
+    <div class="lightbox__caption"></div>
+  </div>
+</dialog>
+{{- end -}}
+
+{{- define "page_scripts" -}}
+<script src="{{.Base.Assets.PostJS}}" defer></script>
+{{- end -}}
